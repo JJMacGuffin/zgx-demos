@@ -1,0 +1,118 @@
+# =============================================================================
+# ZGX Demo Suite — Multi-Demo Compose
+#
+# Ports:
+#   8001 → Healthcare / Drug Interaction
+#   8002 → Ballistics / Aircraft Classification
+#   8003 → PII Masking
+#   8004 → Navy Maritime Surveillance
+#
+# Model is set in .env — edit that file instead of editing here:
+#   echo "OLLAMA_MODEL=llama3.2-vision:11b" > .env
+#   docker compose up -d   (no rebuild needed)
+#
+# Usage:
+#   ./start.sh           — start all (after first install)
+#   ./start.sh --build   — rebuild images then start
+#   ./update.sh          — pull latest frontend changes
+#   ./uninstall.sh       — remove containers + images (keeps Ollama)
+#   docker compose down  — stop all
+#
+# Adding a fifth demo:
+#   1. mkdir -p new-demo/{backend,frontend}
+#   2. cp ballistics/backend/{ollama_client.py,requirements-slim.txt} new-demo/backend/
+#   3. cp ballistics/Dockerfile new-demo/Dockerfile
+#   4. touch new-demo/backend/__init__.py
+#   5. Write new-demo/backend/main.py
+#   6. Copy frontend HTML into new-demo/frontend/
+#   7. Add a service block below at port 8005:8000
+#   8. ./start.sh --build
+# =============================================================================
+
+services:
+
+  demo-healthcare:
+    build:
+      context: ./healthcare
+      dockerfile: Dockerfile
+    container_name: demo-healthcare
+    ports:
+      - "8001:8000"
+    environment:
+      - OLLAMA_HOST=http://host-gateway:11434
+      - OLLAMA_MODEL=${OLLAMA_MODEL:-nemotron3:33b}
+      - HOST_IP=${HOST_IP:-}
+    extra_hosts:
+      - "host-gateway:host-gateway"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+  demo-ballistics:
+    build:
+      context: ./ballistics
+      dockerfile: Dockerfile
+    container_name: demo-ballistics
+    ports:
+      - "8002:8000"
+    environment:
+      - OLLAMA_HOST=http://host-gateway:11434
+      - OLLAMA_MODEL=${OLLAMA_MODEL:-nemotron3:33b}
+      - HOST_IP=${HOST_IP:-}
+    extra_hosts:
+      - "host-gateway:host-gateway"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+  demo-pii:
+    build:
+      context: ./pii
+      dockerfile: Dockerfile
+    container_name: demo-pii
+    ports:
+      - "8003:8000"
+    environment:
+      - OLLAMA_HOST=http://host-gateway:11434
+      - OLLAMA_MODEL=${OLLAMA_MODEL:-nemotron3:33b}
+      # Optional: set a separate base model for the comparison side
+      # - OLLAMA_MODEL_BASE=tinyllama:latest
+      - HOST_IP=${HOST_IP:-}
+    extra_hosts:
+      - "host-gateway:host-gateway"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+  demo-navy:
+    build:
+      context: ./navy
+      dockerfile: Dockerfile
+    container_name: demo-navy
+    ports:
+      - "8004:8000"
+    environment:
+      - OLLAMA_HOST=http://host-gateway:11434
+      - OLLAMA_MODEL=${OLLAMA_MODEL:-nemotron3:33b}
+      - HOST_IP=${HOST_IP:-}
+    extra_hosts:
+      - "host-gateway:host-gateway"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
