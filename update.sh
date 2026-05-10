@@ -5,15 +5,15 @@
 # Pulls the latest frontend HTML from the original repos and hot-reloads
 # the running containers. No rebuild, no downtime.
 #
-# Run from the slim project directory:
-#   cd ~/zgx-demos/slim
+# Run from the repo directory:
+#   cd ~/projects/zgx-demos
 #   ./update.sh
 # =============================================================================
 
 set -e
 
 SLIM_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-ORIG_DIR="$(dirname "$SLIM_DIR")/orig-repos"
+ORIG_DIR="$SLIM_DIR/orig-repos"
 
 GREEN='\033[0;32m'; YELLOW='\033[1;33m'; NC='\033[0m'
 ok()   { echo -e "${GREEN}  ✓ $1${NC}"; }

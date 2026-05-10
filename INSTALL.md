@@ -2,21 +2,21 @@
 
 ## What you're building
 
-Four AI demo apps running simultaneously, each on its own port, all sharing one AI model running locally via Ollama. Everything lives in its own directory — your existing projects are not touched.
+Four AI demo apps running simultaneously, each on its own port, all sharing one AI model running locally via Ollama. The suite runs in the cloned repo directory — no files are copied elsewhere.
 
 ```
-~/zgx-demos/               ← created by install.sh
-├── slim/                  ← the demo suite (all code, scripts, compose)
-│   ├── install.sh         ← run this once
-│   ├── start.sh           ← run this daily
-│   ├── update.sh          ← pull latest frontend changes
-│   ├── uninstall.sh       ← clean removal (leaves Ollama intact)
-│   ├── .env               ← change OLLAMA_MODEL here
-│   └── docker-compose.yml
-└── orig-repos/            ← original repo frontends (cloned by installer)
+zgx-demos/                 ← the repo, cloned wherever you like
+├── install.sh             ← run this once
+├── start.sh               ← run this daily
+├── update.sh              ← pull latest frontend changes
+├── uninstall.sh           ← clean removal (leaves Ollama intact)
+├── .env                   ← change OLLAMA_MODEL here
+├── docker-compose.yml
+├── orig-repos/            ← original repo frontends (cloned by installer, gitignored)
+└── healthcare / ballistics / pii / navy
 
-Ollama (host service — not inside the directory, already on the machine or installed)
-└── qwen2.5vl:7b           ← one model, shared by all four demos
+Ollama (host service — not inside Docker, already on the machine or installed)
+└── nemotron3:33b          ← one model, shared by all four demos
 
 Demos:
   http://YOUR-IP:8001  — Drug Interaction
@@ -31,17 +31,12 @@ Demos:
 
 ## First-time setup
 
-Copy `install.sh` to the machine and run it from anywhere:
+Clone the repo and run the installer:
 
 ```bash
-chmod +x install.sh
+git clone https://github.com/JJMacGuffin/zgx-demos
+cd zgx-demos
 ./install.sh
-```
-
-To install to a non-default location:
-
-```bash
-INSTALL_DIR=~/projects/demo-suite ./install.sh
 ```
 
 To use a different model:
@@ -55,8 +50,8 @@ OLLAMA_MODEL=llama3.2-vision:11b ./install.sh
 1. Preflight: checks git, curl, scans ports 8001–8004 for conflicts
 2. Docker: installs if missing, verifies daemon + compose plugin if present
 3. Ollama: installs if missing, starts if not running
-4. Model: pulls the VL model (~5GB), skips if already downloaded
-5. Code: clones the slim suite into `~/zgx-demos/slim/`, clones original repos for their frontend HTML, wires frontends into slim backends, writes `.env`
+4. Model: pulls the model (~5GB), skips if already downloaded
+5. Code: pulls latest from git, clones original repos for their frontend HTML, wires frontends into backends, writes `.env`
 6. Build: builds four container images (~2–4 min), launches, verifies health
 
 **Re-running `install.sh` is safe** — every step checks before acting. Use it to recover from a failed install or to refresh after a system change.
@@ -65,11 +60,9 @@ OLLAMA_MODEL=llama3.2-vision:11b ./install.sh
 
 ## Daily use
 
-All commands run from `~/zgx-demos/slim/`:
+All commands run from the repo root:
 
 ```bash
-cd ~/zgx-demos/slim
-
 ./start.sh           # start all demos
 ./start.sh --build   # rebuild images first (after code changes)
 ./update.sh          # pull latest frontend HTML from original repos
@@ -86,10 +79,9 @@ docker compose restart demo-pii    # restart one without touching others
 
 ## Swapping the model
 
-Edit `.env` in the slim directory — no compose file editing required:
+Edit `.env` in the repo root — no compose file editing required:
 
 ```bash
-cd ~/zgx-demos/slim
 echo "OLLAMA_MODEL=llama3.2-vision:11b" > .env
 ollama pull llama3.2-vision:11b   # if not already downloaded
 docker compose up -d              # restart containers (no rebuild needed)
@@ -100,7 +92,6 @@ docker compose up -d              # restart containers (no rebuild needed)
 ## Adding a fifth demo
 
 ```bash
-cd ~/zgx-demos/slim
 mkdir -p new-demo/{backend,frontend}
 cp ballistics/backend/ollama_client.py      new-demo/backend/
 cp ballistics/backend/requirements-slim.txt new-demo/backend/
@@ -119,7 +110,6 @@ touch new-demo/backend/__init__.py
 ## Removing everything
 
 ```bash
-cd ~/zgx-demos/slim
 ./uninstall.sh
 ```
 
@@ -139,7 +129,7 @@ sudo systemctl start ollama
 
 **Model missing**
 ```bash
-ollama pull qwen2.5vl:7b
+ollama pull nemotron3:33b
 ```
 
 **Port already in use**
@@ -173,7 +163,7 @@ curl http://localhost:8001/api/health | python3 -m json.tool
 
 | Task | Command |
 |---|---|
-| First-time setup | `./install.sh` |
+| First-time setup | `git clone … && cd zgx-demos && ./install.sh` |
 | Start all | `./start.sh` |
 | Stop all | `docker compose down` |
 | Rebuild + start | `./start.sh --build` |
@@ -184,7 +174,7 @@ curl http://localhost:8001/api/health | python3 -m json.tool
 | Live logs | `docker compose logs -f` |
 | Status | `docker compose ps` |
 | Health check | `curl http://localhost:8001/api/health` |
-| Change model | Edit `~/zgx-demos/slim/.env`, then `docker compose up -d` |
+| Change model | Edit `.env`, then `docker compose up -d` |
 | List Ollama models | `ollama list` |
 | Pull a model | `ollama pull <name>` |
 

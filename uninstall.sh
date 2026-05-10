@@ -11,10 +11,10 @@
 #   - Ollama or any downloaded models (shared with other work)
 #   - Docker itself
 #   - Any other Docker containers or images on this machine
-#   - The original repos cloned in ../orig-repos/
+#   - The original repos cloned in orig-repos/
 #
-# Run from the slim project directory:
-#   cd ~/zgx-demos/slim
+# Run from the repo directory:
+#   cd ~/projects/zgx-demos
 #   ./uninstall.sh
 # =============================================================================
 
@@ -53,7 +53,7 @@ IMAGES=(demo-healthcare demo-ballistics demo-pii demo-navy)
 for img in "${IMAGES[@]}"; do
   # docker compose names images as <project>-<service> or just <service>
   # Try both naming patterns
-  for candidate in "$img" "slim-$img" "zgx-slim-demos-$img"; do
+  for candidate in "$img" "slim-$img" "zgx-demos-$img" "zgx-slim-demos-$img"; do
     if docker image inspect "$candidate" &>/dev/null 2>&1; then
       info "Removing image: $candidate"
       docker rmi "$candidate" 2>/dev/null || true
@@ -80,7 +80,7 @@ if [[ "$ans" =~ ^[Yy]$ ]]; then
   rm -rf "$SLIM_DIR"
   ok "Project directory removed"
   echo ""
-  echo "  To reinstall later, re-run install.sh from any location."
+  echo "  To reinstall: clone the repo and run ./install.sh"
 else
   ok "Project directory kept at $SLIM_DIR"
   echo "  To restart: cd $SLIM_DIR && ./start.sh --build"
