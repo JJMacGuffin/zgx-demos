@@ -99,16 +99,8 @@ else
   [[ "$ans" =~ ^[Yy]$ ]] || { echo "Aborted."; exit 0; }
 fi
 
-# Create install directory structure — isolated from everything else
-mkdir -p "$INSTALL_DIR"
-if slim_code_present "$SLIM_DIR" 2>/dev/null || [ -d "$SLIM_DIR/.git" ]; then
-  warn "Slim demo suite already exists at $SLIM_DIR"
-  read -rp "  Re-use it? Existing code will be refreshed. [y/N] " ans
-  [[ "$ans" =~ ^[Yy]$ ]] || { echo "Aborted. Set INSTALL_DIR to a different path and re-run."; exit 0; }
-else
-  mkdir -p "$SLIM_DIR"
-  ok "Install directory ready at $SLIM_DIR"
-fi
+mkdir -p "$SLIM_DIR"
+ok "Install directory: $SLIM_DIR"
 
 # =============================================================================
 # STEP 2 — Docker
