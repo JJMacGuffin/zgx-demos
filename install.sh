@@ -2,22 +2,18 @@
 # =============================================================================
 # ZGX Demo Suite — Bootstrap Installer
 #
-# This is a standalone script. Drop it anywhere and run it.
-# It creates the entire project directory, sets everything up,
-# and launches all four demos. Your existing projects are not touched.
+# Run from the repo directory (or drop install.sh alongside the project files).
+# The suite runs in place — no files are copied to a separate location.
 #
-# Usage (from any directory):
-#   curl -O https://your-host/install.sh   # or copy it anywhere
-#   chmod +x install.sh
+# Usage:
 #   ./install.sh
 #
-# To install to a custom location:
+# To override the install location:
 #   INSTALL_DIR=~/my-demos ./install.sh
 #
-# What it creates:
-#   ~/zgx-demos/
-#   ├── slim/          ← the demo suite (backends, compose, scripts)
-#   └── orig-repos/    ← cloned originals (frontends pulled from here)
+# What it creates alongside the script:
+#   orig-repos/    ← cloned originals (frontends pulled from here)
+#   .env           ← model selection (edit to swap models)
 # =============================================================================
 
 set -e
@@ -25,8 +21,9 @@ set -e
 # =============================================================================
 # Configuration — override with environment variables if needed
 # =============================================================================
-INSTALL_DIR="${INSTALL_DIR:-$HOME/zgx-demos}"
-SLIM_DIR="$INSTALL_DIR/slim"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+INSTALL_DIR="${INSTALL_DIR:-$SCRIPT_DIR}"
+SLIM_DIR="$INSTALL_DIR"
 ORIG_DIR="$INSTALL_DIR/orig-repos"
 OLLAMA_MODEL="${OLLAMA_MODEL:-nemotron3:33b}"
 SLIM_REPO="${SLIM_REPO:-https://github.com/JJMacGuffin/zgx-demos}"
@@ -217,41 +214,25 @@ fi
 # =============================================================================
 header "Step 5 of 6 — Demo Code"
 
-SCRIPT_SOURCE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-
-
 if slim_code_present "$SLIM_DIR"; then
-  # Already have real code in the target — try a git pull if it's a repo,
-  # otherwise just leave it (local copy from zip, no remote to pull from)
+  # Running from inside the repo — update in place if possible
   if [ -d "$SLIM_DIR/.git" ]; then
     info "Slim demo repo already present — pulling latest..."
     git -C "$SLIM_DIR" pull --quiet && ok "Slim code updated" || warn "git pull failed — continuing with existing code"
   else
     ok "Slim code already present at $SLIM_DIR"
   fi
-elif slim_code_present "$SCRIPT_SOURCE_DIR"; then
-  # Script is sitting next to the slim code (distributed as zip) — copy it in
-  info "Copying slim code from script directory ($SCRIPT_SOURCE_DIR)..."
-  mkdir -p "$SLIM_DIR"
-  # rsync preferred (preserves structure cleanly), cp -r as fallback
-  if command -v rsync &>/dev/null; then
-    rsync -a --exclude='.git' "$SCRIPT_SOURCE_DIR/" "$SLIM_DIR/"
-  else
-    cp -r "$SCRIPT_SOURCE_DIR/." "$SLIM_DIR/"
-  fi
-  ok "Slim code copied"
 else
-  # Nothing local — attempt clone from remote
+  # Nothing local — clone from remote into the install dir
   info "Cloning slim demo suite from $SLIM_REPO..."
   if git clone --quiet "$SLIM_REPO" "$SLIM_DIR" 2>/dev/null; then
-    # Verify the clone actually had content (guard against empty repo)
     if slim_code_present "$SLIM_DIR"; then
       ok "Slim code cloned"
     else
-      fail "Repository at $SLIM_REPO cloned but appears empty. Distribute install.sh alongside the project zip and re-run."
+      fail "Repository at $SLIM_REPO cloned but appears empty."
     fi
   else
-    fail "Could not clone $SLIM_REPO. Distribute install.sh alongside the project zip and re-run."
+    fail "Could not clone $SLIM_REPO."
   fi
 fi
 
