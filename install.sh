@@ -286,11 +286,6 @@ header "Step 6 of 6 — Build and Launch"
 cd "$SLIM_DIR"
 chmod +x start.sh update.sh uninstall.sh 2>/dev/null || true
 
-HOST_IP=$(ip route get 1.1.1.1 2>/dev/null | awk '{print $7; exit}')
-[ -z "$HOST_IP" ] && HOST_IP=$(hostname -I | awk '{print $1}')
-[ -z "$HOST_IP" ] && HOST_IP="localhost"
-export HOST_IP
-
 info "Building container images (2–4 min first time)..."
 docker compose up -d --build
 
@@ -316,10 +311,10 @@ echo -e "${GREEN}━━━━━━━━━━━━━━━━━━━━━
 echo -e "${GREEN}  Setup complete${NC}"
 echo -e "${GREEN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
 echo ""
-echo "  Healthcare / Drug Interaction      http://${HOST_IP}:8001"
-echo "  Ballistics / Aircraft ID           http://${HOST_IP}:8002"
-echo "  PII Masking                        http://${HOST_IP}:8003"
-echo "  Navy Maritime Surveillance         http://${HOST_IP}:8004"
+echo "  Healthcare / Drug Interaction      http://localhost:8001"
+echo "  Ballistics / Aircraft ID           http://localhost:8002"
+echo "  PII Masking                        http://localhost:8003"
+echo "  Navy Maritime Surveillance         http://localhost:8004"
 echo ""
 echo "  Project lives at:  $SLIM_DIR"
 echo ""

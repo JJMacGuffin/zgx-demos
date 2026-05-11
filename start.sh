@@ -69,21 +69,16 @@ cd "$SLIM_DIR"
 docker compose up -d $BUILD_FLAG
 sleep 5
 
-# ── Detect IP ─────────────────────────────────────────────────────────────────
-HOST_IP=$(ip route get 1.1.1.1 2>/dev/null | awk '{print $7; exit}')
-[ -z "$HOST_IP" ] && HOST_IP=$(hostname -I | awk '{print $1}')
-[ -z "$HOST_IP" ] && HOST_IP="localhost"
-
 # ── Summary ───────────────────────────────────────────────────────────────────
 echo ""
 echo "  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 echo "    ZGX Demo Suite — Running"
 echo "  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 echo ""
-echo "    Healthcare / Drug Interaction      http://${HOST_IP}:8001"
-echo "    Ballistics / Aircraft ID           http://${HOST_IP}:8002"
-echo "    PII Masking                        http://${HOST_IP}:8003"
-echo "    Navy Maritime Surveillance         http://${HOST_IP}:8004"
+echo "    Healthcare / Drug Interaction      http://localhost:8001"
+echo "    Ballistics / Aircraft ID           http://localhost:8002"
+echo "    PII Masking                        http://localhost:8003"
+echo "    Navy Maritime Surveillance         http://localhost:8004"
 echo ""
 echo "    Model: $OLLAMA_MODEL  (change in .env)"
 echo ""
